@@ -46,6 +46,7 @@ Depois da nota, uma regra garante que quem espera muito apareça bem posicionado
 
 ```
 Chance_presente/
+
 ├── consultar_padrinho.py    # cadastra um padrinho e mostra as 20 cartinhas
 ├── recomendar.py            # junta os 2 modelos, aplica a regra dos dias e explica
 ├── features_match.py        # transforma padrinho + criança nas 7 características
