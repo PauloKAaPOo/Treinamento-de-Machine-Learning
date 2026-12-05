@@ -46,7 +46,6 @@ Depois da nota, uma regra garante que quem espera muito apareça bem posicionado
 
 ```
 Chance_presente/
-
 ├── consultar_padrinho.py    # cadastra um padrinho e mostra as 20 cartinhas
 ├── recomendar.py            # junta os 2 modelos, aplica a regra dos dias e explica
 ├── features_match.py        # transforma padrinho + criança nas 7 características
@@ -89,8 +88,8 @@ Requisito: **Python 3.12**.
 
 ```powershell
 # 1. Clonar e entrar na pasta
-git clone https://github.com/SEU_USUARIO/chance-presente.git
-cd chance-presente
+git clone https://github.com/PauloKAaPOo/Treinamento-de-Machine-Learning.git
+cd Treinamento-de-Machine-Learning
 
 # 2. Criar e ativar o ambiente virtual
 py -3.12 -m venv .venv
