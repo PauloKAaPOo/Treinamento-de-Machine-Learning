@@ -1,0 +1,20 @@
+# Ambiente virtual e cache do Python
+.venv/
+__pycache__/
+*.pyc
+
+# Configurações pessoais do editor
+.vscode/
+
+# Gerados ao rodar o treino (recriados com os comandos do README)
+dados/
+modelos/
+
+# Gerados na Comparacao_modelos
+Comparacao_modelos/dataset_padrinho_ideal.csv
+Comparacao_modelos/modelo/
+
+# Lixo do sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
