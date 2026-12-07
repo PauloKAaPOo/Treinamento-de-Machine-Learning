@@ -118,7 +118,9 @@ def aplicar_regra_dos_dias(ranking, tamanho=TAMANHO_LISTA):
     """
     ranking = ranking.reset_index(drop=True)
     ranking["posicao_pela_nota"] = ranking.index + 1
-    ranking["limite"] = ranking["dias_esperando"].map(posicao_garantida)
+    # CORREÇÃO: .astype(float) transforma os None em NaN. Sem isso, quando NENHUMA criança tem
+    # mais de 30 dias, a coluna fica só com None e a comparação "posição <= limite" dá erro.
+    ranking["limite"] = ranking["dias_esperando"].map(posicao_garantida).astype(float)
     tem_direito = ranking["limite"].notna() & ranking["combina"]
 
     # Quem tem mais de 75 dias e JÁ está dentro da posição garantida pela própria nota fica PROTEGIDO:
@@ -280,3 +282,4 @@ if __name__ == "__main__":
     plt.legend(loc="lower right")
     plt.tight_layout(); plt.savefig(GRAFICOS / "12_composicao_nota.png", dpi=120); plt.close()
     print("\nGráfico salvo em graficos/12_composicao_nota.png")
+    
