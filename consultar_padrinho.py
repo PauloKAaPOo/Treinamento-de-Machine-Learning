@@ -22,7 +22,7 @@ from recomendar import mostrar, recomendar
 SEMENTE = 2029                 # número do sorteio (não é um ano): mude para gerar outras crianças
 QUANTIDADE = 150               # quantas cartinhas criar
 DIAS_MIN = 0                   # menor tempo de espera sorteado (em dias)
-DIAS_MAX = 50                # maior tempo de espera sorteado (em dias), inclusive
+DIAS_MAX = 10                  # maior tempo de espera sorteado (em dias), inclusive
 
 
 # ======================================================================
