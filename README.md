@@ -1,6 +1,6 @@
 # 🎁 Chance de Presente: recomendação de cartinhas de Natal
 
-Motor de recomendação com Machine Learning do **Sistema de Apadrinhamento Solidário**, projeto em grupo da **LIA (Liga de Inteligência Artificial) da CEUMA**.
+Motor de recomendação com Machine Learning do **Sistema de Apadrinhamento Solidário**, projeto em grupo da **LIA (Liga de Inteligência Artificial) do CEUMA**.
 
 O padrinho informa seus dados (bairro, gostos, filhos e quanto quer gastar) e o sistema mostra **20 cartinhas ordenadas pela combinação com ele**, cada uma com a explicação do porquê foi sugerida. Crianças que esperam há mais tempo ganham prioridade.
 
