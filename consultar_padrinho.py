@@ -15,14 +15,16 @@ Rode com:  python consultar_padrinho.py
 import numpy as np
 import pandas as pd
 
-from constantes import BAIRROS, DADOS, HOBBIES, INTERESSES, NOMES, PRESENTES
+from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, HOBBIES, INTERESSES, NOMES, PRESENTES, REGRAS_ESPERA
 from features_match import HOBBY_PARA_INTERESSE, hobbies_para_interesses, ler_filhos, normalizar
 from recomendar import mostrar, recomendar
+
+MENOR_FAIXA = min(dias for dias, _ in REGRAS_ESPERA)   # a partir de quantos dias a regra começa (hoje: 7)
 
 SEMENTE = 2029                 # número do sorteio (não é um ano): mude para gerar outras crianças
 QUANTIDADE = 150               # quantas cartinhas criar
 DIAS_MIN = 0                   # menor tempo de espera sorteado (em dias)
-DIAS_MAX = 10                  # maior tempo de espera sorteado (em dias), inclusive
+DIAS_MAX = ESPERA_MAXIMA       # maior tempo de espera sorteado: a duração da campanha (constantes.py)
 
 
 # ======================================================================
@@ -170,13 +172,13 @@ def consultar(padrinho, cartinhas):
     def linha(nome, grupo):
         combina = grupo["interesses"].apply(lambda t: bool(set(t.split("|")) & gostos)).mean()
         bairro = (grupo["bairro_instituicao"] == padrinho["bairro"]).mean()
-        esperando = (grupo["dias_esperando"] > 30).mean()
+        esperando = (grupo["dias_esperando"] > MENOR_FAIXA).mean()
         print(f" {nome:<28}{combina:>10.0%}{bairro:>10.0%}{esperando:>12.0%}"
               f"{grupo['afinidade'].mean():>12.0f}{grupo['prioridade'].mean():>12.0f}")
 
     print("\n O SISTEMA ESCOLHE MELHOR QUE O ACASO?")
     print(f" {'':<28}{'Gostos em':>10}{'No seu':>10}{'Esperando':>12}{'Afinidade':>12}{'Prioridade':>12}")
-    print(f" {'':<28}{'comum':>10}{'bairro':>10}{'+30 dias':>12}{'média':>12}{'média':>12}")
+    print(f" {'':<28}{'comum':>10}{'bairro':>10}{f'+{MENOR_FAIXA} dias':>12}{'média':>12}{'média':>12}")
     print(" " + "─" * 84)
     linha(f"Sistema ({len(sugestoes)} sugeridas)", sugestoes)
     linha(f"Acaso ({len(acaso)} sorteadas)", acaso)

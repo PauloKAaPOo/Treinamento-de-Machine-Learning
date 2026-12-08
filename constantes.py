@@ -1,7 +1,7 @@
 """
 Configurações do sistema, num lugar só:
   - ONDE ficam os dados, os gráficos e os modelos;
-  - as LISTAS oficiais: interesses, bairros atendidos, hobbies, profissões, presentes e nomes.
+  - as LISTAS oficiais: interesses, bairros atendidos, hobbies, presentes e nomes.
 
 Os caminhos são calculados a partir deste arquivo, então os scripts funcionam
 de qualquer pasta (terminal ou botão "Run" do VS Code).
@@ -18,11 +18,17 @@ MODELO_MATCH = MODELOS / "modelo_match.joblib"
 for pasta in (DADOS, GRAFICOS, MODELOS):
     pasta.mkdir(exist_ok=True)
 
+# ---------- Campanha: tempo de espera (mude aqui, e TODO o sistema acompanha) ----------
+ESPERA_MAXIMA = 30            # duração da campanha: as cartinhas esperam de 0 a 30 dias
+REGRAS_ESPERA = [             # (mais de X dias, garante até a posição Y), da faixa mais forte para a mais fraca
+    (21, 1),                  # mais de 21 dias -> 1º lugar, para receber logo
+    (14, 5),                  # mais de 14 dias -> top 5
+    (7, 10),                  # mais de  7 dias -> top 10
+]
+
 # ---------- Listas oficiais ----------
 INTERESSES = ["brinquedo", "esporte", "leitura", "arte", "eletronico", "ar_livre", "musica"]
 BAIRROS = ["Centro", "Renascença", "Cohama", "Turu", "Angelim", "Cohab", "Calhau", "São Francisco"]
-PROFISSOES = ["Professor(a)", "Engenheiro(a)", "Enfermeiro(a)", "Vendedor(a)", "Advogado(a)",
-              "Estudante", "Comerciante", "Servidor(a) público(a)", "Médico(a)", "Autônomo(a)"]
 HOBBIES = ["futebol", "leitura", "música", "cozinhar", "viajar", "games", "artesanato", "corrida", "cinema"]
 PRESENTES = {
     "brinquedo": [("Carrinho de controle", 120), ("Boneca", 80), ("Lego", 150), ("Quebra-cabeça", 45)],

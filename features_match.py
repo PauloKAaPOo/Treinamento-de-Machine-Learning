@@ -53,7 +53,7 @@ FEATURES_MATCH = [
     "tem_filho_idade_proxima",   # 1 se essa diferença é de até 2 anos
     "informou_filhos",           # 1 se o padrinho detalhou os filhos
     "mesmo_bairro",              # 1 se o padrinho mora no bairro da instituição
-    "uso_orcamento",             # valor do presente / valor que o padrinho quer gastar
+    "cabe_no_orcamento",         # 1 se o presente cabe no valor que o padrinho quer gastar
 ]
 
 
@@ -110,4 +110,6 @@ def calcular_features_match(pares):
              for b, bi in zip(df["bairro"], df["bairro_instituicao"])]
     df["mesmo_bairro"] = np.array(mesmo, dtype=int)                                # 'turu' = 'Turu'; vazio nunca é igual
     df["uso_orcamento"] = df["valor_estimado"] / df["orcamento"]                   # vazio continua vazio
+    # Sim/não (degrau), e não uma reta: dentro do orçamento, o preço não deve tirar pontos.
+    df["cabe_no_orcamento"] = np.where(df["uso_orcamento"].isna(), np.nan, (df["uso_orcamento"] <= 1).astype(float))
     return df

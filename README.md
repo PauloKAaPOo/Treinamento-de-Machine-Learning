@@ -19,11 +19,13 @@ O sistema usa **dois modelos** e junta os resultados em uma nota de 0 a 100:
 
 ```
 Nota       = 70% afinidade + 30% prioridade
-Afinidade  = probabilidade do modelo de match (padrinho aceitar a cartinha)
-Prioridade = 60% risco de não receber + 40% dias de espera (limitado a 90 dias)
+Afinidade  = pontuação do modelo de match (0 a 100)
+Prioridade = 60% risco de não receber (modelo de risco) + 40% dias de espera (proporcional aos 30 dias da campanha)
 ```
 
-O modelo de match usa 7 características do par padrinho × criança: gostos em comum com o padrinho, gostos em comum com os filhos, mesmo bairro, filho com idade próxima, menor diferença de idade, se informou filhos e quanto do orçamento o presente usa.
+- O modelo de **risco** olha só a criança: idade, valor e categoria do pedido, se escreveu carta, gostos informados e bairro. **Não usa o gênero** (não deve mudar a prioridade de ninguém) **nem os dias de espera** (a espera é tratada pela regra abaixo, de forma explícita).
+- O modelo de **match** usa 7 características do par padrinho × criança: gostos em comum com o padrinho, gostos em comum com os filhos, mesmo bairro, filho com idade próxima, menor diferença de idade, se informou filhos e se o presente **cabe no orçamento** (sim/não).
+- A afinidade e a prioridade são **pontuações para ordenar** as cartinhas, e não chances reais: os modelos são treinados com `class_weight="balanced"` para dar atenção aos casos raros, o que deixa os números mais altos sem mudar a ordem.
 
 ### Regra dos dias de espera
 
@@ -31,10 +33,12 @@ Depois da nota, uma regra garante que quem espera muito apareça bem posicionado
 
 | Espera | Posição garantida |
 |---|---|
-| até 30 dias | normal (pela nota) |
-| mais de 30 dias | top 10 |
-| mais de 75 dias | top 5 |
-| mais de 100 dias | **1º lugar**, para receber logo |
+| até 7 dias | normal (pela nota) |
+| mais de 7 dias | top 10 |
+| mais de 14 dias | top 5 |
+| mais de 21 dias | **1º lugar**, para receber logo |
+
+A campanha dura **30 dias** (as cartinhas esperam de 0 a 30 dias). A duração e as faixas ficam em `constantes.py` (`ESPERA_MAXIMA` e `REGRAS_ESPERA`): mudando lá, todo o sistema acompanha.
 
 - Só sobe quem **combina** com o padrinho (pelo menos 1 gosto em comum com ele ou com os filhos).
 - Limite de promovidas: **1** no top 5, **2** no top 10 e **5** nas 20 cartinhas, para a lista continuar personalizada.
@@ -133,19 +137,23 @@ python Comparacao_modelos/recomendar_padrinhos.py
 
 | Modelo | ROC-AUC | Destaque |
 |---|---|---|
-| Risco: base | 0.740 | acerta só 50% das crianças que **não** receberam |
-| Risco: configurado | **0.748** | acerta **68%** das que não receberam, com menos overfitting (treino 1.00 → 0.79) |
-| Match: Regressão Logística | **0.748** | validação cruzada 0.742 ± 0.021; encontra 61% dos aceites |
+| Risco: base | 0.488 | sem limites, as árvores decoram o ruído (treino 1.00) e acertam só 14% das crianças que **não** receberam |
+| Risco: configurado | **0.617** | acerta **60%** das que não receberam, com menos overfitting (treino 1.00 → 0.75) |
+| Match: Regressão Logística | **0.758** | validação cruzada 0.767 ± 0.018; encontra 69% dos aceites |
 
-O fator que mais pesa no match é o **uso do orçamento** (peso −1.17): quanto mais caro o presente em relação ao valor do padrinho, menor a chance de ele aceitar. Depois vêm os gostos em comum com o padrinho (+0.38) e ter um filho de idade próxima (+0.29).
+O fator que mais pesa no match é o presente **caber no orçamento** (peso +1.21). Depois vêm os gostos em comum com o padrinho (+0.41) e ter um filho de idade próxima (+0.39).
+
+O modelo de risco é o ponto mais fraco: sem a espera (que agora é uma regra do sistema), ele só tem sinais fracos da própria criança. Por isso ele vale só 60% da prioridade, que por sua vez vale só 30% da nota.
 
 ### Validação com dados novos (nunca vistos no treino)
 
 | | Resultado |
 |---|---|
-| Modelo de match | ROC-AUC 0.741 (estável em relação ao teste) |
-| Modelo de risco | ROC-AUC 0.639 (cai em dados novos; ponto a melhorar) |
-| **Sistema completo** | **52.9%** das sugestões aceitas contra **28.1%** escolhendo ao acaso: **1.9x melhor** |
+| Modelo de match | ROC-AUC 0.766 (estável em relação ao teste) |
+| Modelo de risco | ROC-AUC 0.621 (estável em relação ao teste) |
+| **Sistema completo** | **52.5%** das sugestões aceitas contra **28.1%** escolhendo ao acaso: **1.9x melhor** |
+
+> **Importante:** os dados novos são criados com a **mesma regra escondida** que gerou os dados de treino. A validação mostra que os modelos **descobriram essa regra** (e não decoraram os exemplos), mas não prova o desempenho com padrinhos e crianças reais. Para isso, os modelos precisam ser retreinados e validados com o histórico real das campanhas.
 
 ### Comparação de algoritmos (`Comparacao_modelos/`)
 

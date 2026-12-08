@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
-from constantes import DADOS, GRAFICOS
+from constantes import DADOS, GRAFICOS, REGRAS_ESPERA
 
 sns.set_theme(style="whitegrid")
 criancas = pd.read_csv(DADOS / "criancas.csv")
@@ -61,8 +61,11 @@ plt.ylabel("% que recebeu")
 salvar("03_taxa_por_idade")
 
 # 4. Taxa de recebimento por tempo de espera
-faixas = pd.cut(criancas["dias_esperando"], bins=[-1, 15, 30, 45, 60, 90, 120],
-                labels=["0-15", "16-30", "31-45", "46-60", "61-90", "91-120"])
+# As faixas são as mesmas da regra dos dias (constantes.py): até 7, 8-14, 15-21 e mais de 21 dias
+limites = sorted(dias for dias, _ in REGRAS_ESPERA)
+faixas = pd.cut(criancas["dias_esperando"], bins=[-1, *limites, float("inf")],
+                labels=[f"0-{limites[0]}"] + [f"{a + 1}-{b}" for a, b in zip(limites, limites[1:])]
+                + [f"mais de {limites[-1]}"])
 taxa_espera = criancas.groupby(faixas, observed=True)["recebeu_presente"].mean() * 100
 plt.figure(figsize=(8, 4))
 plt.bar(taxa_espera.index.astype(str), taxa_espera.values, color="#1F5A3E")

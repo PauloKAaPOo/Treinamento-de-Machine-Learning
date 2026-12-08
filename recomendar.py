@@ -4,29 +4,32 @@ Passo 12 - Motor de recomendação: monta a lista de cartinhas que o PADRINHO v�
   1. REGRA: só entram cartinhas cujo presente cabe no valor que o padrinho quer gastar.
   2. Modelo de RISCO (Random Forest): chance da criança receber -> PRIORIDADE (0 a 100).
   3. Modelo de MATCH (Regressão Logística): quanto a criança combina com ESTE padrinho -> AFINIDADE.
+     A afinidade é uma PONTUAÇÃO de 0 a 100 para ordenar as cartinhas, e não a chance real de aceitar:
+     o modelo foi treinado com class_weight="balanced", que deixa os números mais altos sem mudar a ordem.
   4. NOTA = 70% afinidade + 30% prioridade  ->  ranking das 20 cartinhas mais indicadas.
   5. REGRA DOS DIAS DE ESPERA: crianças esperando há muito tempo SOBEM no ranking,
      desde que COMBINEM com o padrinho (pelo menos 1 gosto em comum com ele ou com os filhos):
-        mais de  30 dias -> garantida entre as 10 primeiras
-        mais de  75 dias -> garantida entre as  5 primeiras
-        mais de 100 dias -> aparece em 1º lugar
+        mais de  7 dias -> garantida entre as 10 primeiras
+        mais de 14 dias -> garantida entre as  5 primeiras
+        mais de 21 dias -> aparece em 1º lugar
+     (as faixas e a duração da campanha ficam no constantes.py: REGRAS_ESPERA e ESPERA_MAXIMA)
      LIMITE DE PROMOVIDAS, para a lista não virar só "crianças esperando":
         no máximo 1 entre as 5 primeiras, 2 entre as 10 primeiras e 5 nas 20.
      Se a posição garantida já estiver cheia, a criança fica na próxima posição permitida
-     (por exemplo, a 2ª criança com mais de 75 dias vai para o top 10; as seguintes, para o top 20).
-     Escolhemos primeiro as da faixa mais alta (mais de 100 dias, depois 75, depois 30) e,
+     (por exemplo, a 2ª criança com mais de 14 dias vai para o top 10; as seguintes, para o top 20).
+     Escolhemos primeiro as da faixa mais alta (mais de 21 dias, depois 14, depois 7) e,
      dentro da mesma faixa, as que MAIS combinam com o padrinho (maior nota).
      Uma criança que já está bem colocada pela própria nota não é "promovida": fica onde está.
-     PROTEÇÃO: quem tem mais de 75 dias e já está no top 5 pela própria nota não é empurrado para
-     fora dele por outra criança da mesma faixa. Mas quem passou de 100 dias tem preferência:
-     vai para o 1º lugar para receber logo o presente, mesmo que isso empurre alguém da faixa de 75.
+     PROTEÇÃO: quem tem mais de 14 dias e já está no top 5 pela própria nota não é empurrado para
+     fora dele por outra criança da mesma faixa. Mas quem passou de 21 dias tem preferência:
+     vai para o 1º lugar para receber logo o presente, mesmo que isso empurre alguém da faixa de 14.
   6. Cada cartinha vem com o MOTIVO da sugestão.
 """
 import joblib
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from constantes import DADOS, GRAFICOS, MODELO_MATCH, MODELO_RISCO
+from constantes import DADOS, ESPERA_MAXIMA, GRAFICOS, MODELO_MATCH, MODELO_RISCO, REGRAS_ESPERA
 from features_match import FEATURES_MATCH, calcular_features_match, hobbies_para_interesses, ler_filhos
 from preparar import VALOR_MAXIMO, preparar
 
@@ -42,20 +45,16 @@ LIMITE_PROMOVIDAS = [         # (nas N primeiras, no máximo X promovidas pela r
     (10, 2),
     (20, 5),
 ]
-REGRAS_ESPERA = [             # (mais de X dias, garante até a posição Y) - da mais forte para a mais fraca
-    (100, 1),
-    (75, 5),
-    (30, 10),
-]
+# REGRAS_ESPERA (faixas da regra dos dias) e ESPERA_MAXIMA ficam no constantes.py
 
 
 # ----------------------------------------------------------------------
 # Notas
 # ----------------------------------------------------------------------
 def calcular_prioridade(cartinhas):
-    """Mesma regra do Passo 9: 60% risco (pouca chance) + 40% tempo de espera."""
+    """60% risco (pouca chance de receber) + 40% tempo de espera (0 a 100, proporcional à campanha)."""
     chance = modelo_risco.predict_proba(preparar(cartinhas))[:, 1] * 100
-    espera = (cartinhas["dias_esperando"].clip(upper=90) / 90) * 100
+    espera = (cartinhas["dias_esperando"].clip(upper=ESPERA_MAXIMA) / ESPERA_MAXIMA) * 100
     return chance, 0.6 * (100 - chance) + 0.4 * espera
 
 
@@ -99,9 +98,9 @@ def vagas_validas(ranking, vagas, protegidas, tamanho, limite_da_candidata):
     """
     Confere as regras:
       - limites de promovidas (1 no top 5, 2 no top 10, 5 no top 20);
-      - quem tem mais de 75 dias e já estava dentro da posição garantida pela própria nota
-        não pode ser empurrado para fora dela por uma criança da MESMA faixa ou de faixa menor.
-        (Quem tem mais de 100 dias - limite 1 - pode empurrar quem está na faixa de 75 - limite 5.)
+      - quem está na faixa do top 5 (mais de 14 dias) e já estava dentro da posição garantida pela própria
+        nota não pode ser empurrado para fora dela por uma criança da MESMA faixa ou de faixa menor.
+        (Quem está na faixa do 1º lugar - limite 1 - pode empurrar quem está na faixa do top 5 - limite 5.)
     """
     for top, maximo in LIMITE_PROMOVIDAS:
         if sum(1 for p in vagas if p <= top) > maximo:
@@ -119,14 +118,14 @@ def aplicar_regra_dos_dias(ranking, tamanho=TAMANHO_LISTA):
     ranking = ranking.reset_index(drop=True)
     ranking["posicao_pela_nota"] = ranking.index + 1
     # CORREÇÃO: .astype(float) transforma os None em NaN. Sem isso, quando NENHUMA criança tem
-    # mais de 30 dias, a coluna fica só com None e a comparação "posição <= limite" dá erro.
+    # direito pela espera, a coluna fica só com None e a comparação "posição <= limite" dá erro.
     ranking["limite"] = ranking["dias_esperando"].map(posicao_garantida).astype(float)
     tem_direito = ranking["limite"].notna() & ranking["combina"]
 
-    # Quem tem mais de 75 dias e JÁ está dentro da posição garantida pela própria nota fica PROTEGIDO:
-    # uma promovida da mesma faixa não pode empurrá-lo para fora dela (ex.: quem tem 100+ dias e já é
-    # o 1º continua em 1º). Só quem passou de 100 dias pode empurrar quem está na faixa de 75.
-    # (A faixa de 30 dias não é protegida: quase todo o top 10 tem mais de 30 dias, e protegê-la
+    # Quem está na faixa do top 5 ou do 1º lugar e JÁ está dentro da posição garantida pela própria nota
+    # fica PROTEGIDO: uma promovida da mesma faixa não pode empurrá-lo para fora dela (ex.: quem já é o 1º
+    # continua em 1º). Só a faixa do 1º lugar pode empurrar quem está na faixa do top 5.
+    # (A faixa do top 10 não é protegida: muitas crianças do top 10 estão nela, e protegê-la
     #  travaria as vagas de prioridade do top 10.)
     ja_garantidas = ranking[tem_direito & (ranking["posicao_pela_nota"] <= ranking["limite"])
                             & (ranking["limite"] <= 5)]
@@ -144,7 +143,7 @@ def aplicar_regra_dos_dias(ranking, tamanho=TAMANHO_LISTA):
             break
         limite, pela_nota = int(linha["limite"]), int(linha["posicao_pela_nota"])
         # Ordem das tentativas:
-        #   1) a posição garantida e, se não der, as de cima (ex.: 10º, 9º, 8º... para quem tem 30+ dias);
+        #   1) a posição garantida e, se não der, as de cima (ex.: 10º, 9º, 8º... para quem tem mais de 7 dias);
         #   2) se não couber dentro da garantia, as de baixo, uma a uma, sempre ACIMA da posição pela nota.
         tentativas = list(range(limite, 0, -1)) + list(range(limite + 1, min(pela_nota, tamanho + 1)))
         for posicao in tentativas:
@@ -174,7 +173,7 @@ def listar_motivos(linha):
         motivos.append("tem gostos parecidos com os dos seus filhos")
     if linha["mesmo_bairro"]:
         motivos.append("a instituição fica no seu bairro")
-    if not linha["promovida"] and linha["dias_esperando"] >= 60:
+    if not linha["promovida"] and linha["dias_esperando"] > REGRAS_ESPERA[-1][0]:     # já está numa faixa da regra
         motivos.append(f"espera há {int(linha['dias_esperando'])} dias por um padrinho")
     motivos.append(f"o presente ({reais(linha['valor_estimado'])}) cabe no seu valor")
     return motivos
@@ -197,7 +196,7 @@ def recomendar(padrinho, orcamento, cartinhas, tamanho=TAMANHO_LISTA):
     # 2. MODELO DE RISCO -> prioridade (0 a 100)
     candidatas["chance_receber"], candidatas["prioridade"] = calcular_prioridade(candidatas)
 
-    # 3. MODELO DE MATCH -> afinidade com este padrinho (0 a 100)
+    # 3. MODELO DE MATCH -> pontuação de afinidade com este padrinho (0 a 100; serve para ORDENAR, não é %)
     for coluna in ["bairro", "hobbies", "detalhes_filhos"]:
         candidatas[coluna] = padrinho.get(coluna)
     candidatas["orcamento"] = orcamento
@@ -246,7 +245,7 @@ def mostrar(padrinho, orcamento, cartinhas, detalhar=5):
               f"{s['prioridade']:>8.0f}{espera:>9}")
     print(" " + "─" * (largura - 1))
     print(f" {len(lista)} cartinhas  |  ⏰ = {promovidas} promovida(s) pela regra dos dias de espera  |  "
-          f"Nota = 70% afinidade + 30% prioridade")
+          f"Nota = 70% afinidade + 30% prioridade (pontuações de 0 a 100)")
 
     # ---------- 3. Por que as primeiras foram sugeridas ----------
     destaque = lista[(lista["posicao"] <= detalhar) | lista["promovida"]]

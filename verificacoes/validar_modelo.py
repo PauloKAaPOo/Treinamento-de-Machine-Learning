@@ -27,7 +27,7 @@ import pandas as pd
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix,
                              precision_score, recall_score, roc_auc_score, roc_curve)
 
-from constantes import BAIRROS, DADOS, GRAFICOS, HOBBIES, INTERESSES, NOMES, PRESENTES
+from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, GRAFICOS, HOBBIES, INTERESSES, NOMES, PRESENTES
 from features_match import FEATURES_MATCH, calcular_features_match
 from preparar import preparar
 from recomendar import modelo_match, modelo_risco, recomendar
@@ -59,7 +59,7 @@ def criar_crianca(i):
         "categoria_pedido": categoria,
         "valor_estimado": round(preco * rng.uniform(0.9, 1.2), 2),
         "interesses": "|".join(interesses),
-        "dias_esperando": int(rng.integers(0, 121)),
+        "dias_esperando": int(rng.integers(0, ESPERA_MAXIMA + 1)),
     }
 
 
@@ -84,13 +84,12 @@ def criar_padrinho(i):
 # ======================================================================
 def chance_de_receber(c):
     """Mesma fórmula do gerar_dados.py (Passo 3)."""
-    z = (-1.5
+    z = (-0.9
          - 0.12 * (c["idade"] - 8)
          + 0.9                                   # todas têm pedido
          - 0.006 * (c["valor_estimado"] - 100)
          + 0.5                                   # todas informaram os gostos
          + 0.4                                   # todas escreveram a carta
-         + (0.9 if c["dias_esperando"] > 45 else 0)
          + rng.normal(0, 0.7))
     return 1 / (1 + np.exp(-z))
 

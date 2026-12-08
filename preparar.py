@@ -29,8 +29,11 @@ COLUNAS_PROIBIDAS = [
     "interesses",        # lista em texto: viramos uma coluna 0/1 por interesse
 ]
 
-NUMERICAS = ["idade", "valor_estimado", "dias_esperando", "qtd_interesses", "tamanho_carta"]
-CATEGORICAS = ["genero", "bairro_instituicao", "categoria_pedido"]
+# Colunas que o modelo de RISCO usa. Ficam de fora, de propósito:
+#   - genero: o gênero não deve mudar a prioridade de uma criança;
+#   - dias_esperando: a espera é tratada pela REGRA DOS DIAS do sistema (recomendar.py), não pelo modelo.
+NUMERICAS = ["idade", "valor_estimado", "qtd_interesses", "tamanho_carta"]
+CATEGORICAS = ["bairro_instituicao", "categoria_pedido"]
 BINARIAS = ["escreveu_carta", "tem_pedido", "informou_interesses"] + [f"gosta_{i}" for i in INTERESSES]
 VALOR_MAXIMO = 1000      # acima disso consideramos erro de digitação
 
