@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # deixa as pastas
 import numpy as np
 import pandas as pd
 
-from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, HOBBIES, INTERESSES, NOMES, PRESENTES
+from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, HOBBIES, IDADE_MAX, IDADE_MIN, INTERESSES, NOMES, PRESENTES
 
 SEMENTE = 42                                  # número do sorteio: mesma semente = mesmos dados para o grupo
 rng = np.random.default_rng(SEMENTE)
@@ -37,7 +37,7 @@ def gerar_crianca(i):
     return {
         "crianca_id": i,
         "primeiro_nome": rng.choice(NOMES),
-        "idade": talvez(int(rng.integers(3, 15)), 0.03),
+        "idade": talvez(int(rng.integers(IDADE_MIN, IDADE_MAX + 1)), 0.03),   # +1: a idade máxima entra
         "genero": talvez(rng.choice(["M", "F"]), 0.02),              # fica no cadastro, mas o modelo não usa
         "bairro_instituicao": rng.choice(BAIRROS),
         "escreveu_carta": "Sim" if escreveu_carta else "Não",
@@ -81,7 +81,7 @@ def gerar_padrinhos(n=500):
     linhas = []
     for i in range(1, n - 4):
         qtd = int(rng.choice([1, 2, 3], p=[0.5, 0.35, 0.15])) if rng.random() < 0.6 else 0
-        detalhes = "; ".join(f"{rng.integers(1, 16)}-{rng.choice(['M', 'F'])}-{rng.choice(INTERESSES)}"
+        detalhes = "; ".join(f"{rng.integers(1, 18)}-{rng.choice(['M', 'F'])}-{rng.choice(INTERESSES)}"
                              for _ in range(qtd)) or np.nan          # formato: idade-sexo-gosto
         linhas.append({
             "padrinho_id": i,

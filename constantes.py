@@ -26,6 +26,10 @@ REGRAS_ESPERA = [             # (mais de X dias, garante até a posição Y), da
     (7, 10),                  # mais de  7 dias -> top 10
 ]
 
+# ---------- Idade das crianças atendidas (mude aqui, e TODO o sistema acompanha) ----------
+IDADE_MIN = 3                 # idade mínima da criança
+IDADE_MAX = 17                # idade máxima da criança (inclusive)
+
 # ---------- Listas oficiais ----------
 INTERESSES = ["brinquedo", "esporte", "leitura", "arte", "eletronico", "ar_livre", "musica"]
 BAIRROS = ["Centro", "Renascença", "Cohama", "Turu", "Angelim", "Cohab", "Calhau", "São Francisco"]

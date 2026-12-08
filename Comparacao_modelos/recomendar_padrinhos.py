@@ -64,7 +64,7 @@ def numero(pergunta, minimo, maximo, padrao):
 
 def cadastrar_pedido():
     print("\n=== Novo pedido de criança ===")
-    idade = int(numero("Idade da criança", 3, 14, 8))
+    idade = int(numero("Idade da criança", 3, 17, 8))
     bairro = escolher("\nBairro da instituição:", BAIRROS)
     # REGRA: até 3 gostos, como nos dados de treino (com mais, todo padrinho "combinaria")
     gostos = escolher("\nDo que a criança gosta?", INTERESSES, varias=True, maximo=MAX_GOSTOS)

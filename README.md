@@ -2,7 +2,7 @@
 
 Motor de recomendação com Machine Learning do **Sistema de Apadrinhamento Solidário**, projeto em grupo da **LIA (Liga de Inteligência Artificial) do CEUMA**.
 
-O padrinho informa seus dados (bairro, gostos, filhos e quanto quer gastar) e o sistema mostra **20 cartinhas ordenadas pela combinação com ele**, cada uma com a explicação do porquê foi sugerida. Crianças que esperam há mais tempo ganham prioridade.
+O padrinho informa seus dados (bairro, gostos, filhos e quanto quer gastar) e o sistema mostra **20 cartinhas ordenadas pela combinação com ele**, cada uma com a explicação do porquê foi sugerida. Atende crianças de **3 a 17 anos** (`IDADE_MIN` e `IDADE_MAX` em `constantes.py`). Crianças que esperam há mais tempo ganham prioridade.
 
 > ⚠️ Todos os dados são **sintéticos** (gerados por script). Nenhuma criança ou padrinho real está no projeto.
 
@@ -137,11 +137,11 @@ python Comparacao_modelos/recomendar_padrinhos.py
 
 | Modelo | ROC-AUC | Destaque |
 |---|---|---|
-| Risco: base | 0.488 | sem limites, as árvores decoram o ruído (treino 1.00) e acertam só 14% das crianças que **não** receberam |
-| Risco: configurado | **0.617** | acerta **60%** das que não receberam, com menos overfitting (treino 1.00 → 0.75) |
-| Match: Regressão Logística | **0.758** | validação cruzada 0.767 ± 0.018; encontra 69% dos aceites |
+| Risco: base | 0.501 | sem limites, as árvores decoram o ruído (treino 1.00) e acertam só 36% das crianças que **não** receberam |
+| Risco: configurado | **0.562** | acerta **56%** das que não receberam, com menos overfitting (treino 1.00 → 0.73) |
+| Match: Regressão Logística | **0.758** | validação cruzada 0.768 ± 0.012; encontra 68% dos aceites |
 
-O fator que mais pesa no match é o presente **caber no orçamento** (peso +1.21). Depois vêm os gostos em comum com o padrinho (+0.41) e ter um filho de idade próxima (+0.39).
+O fator que mais pesa no match é o presente **caber no orçamento** (peso +1.18). Depois vêm os gostos em comum com o padrinho (+0.45) e ter um filho de idade próxima (+0.37).
 
 O modelo de risco é o ponto mais fraco: sem a espera (que agora é uma regra do sistema), ele só tem sinais fracos da própria criança. Por isso ele vale só 60% da prioridade, que por sua vez vale só 30% da nota.
 
@@ -149,9 +149,9 @@ O modelo de risco é o ponto mais fraco: sem a espera (que agora é uma regra do
 
 | | Resultado |
 |---|---|
-| Modelo de match | ROC-AUC 0.766 (estável em relação ao teste) |
-| Modelo de risco | ROC-AUC 0.621 (estável em relação ao teste) |
-| **Sistema completo** | **52.5%** das sugestões aceitas contra **28.1%** escolhendo ao acaso: **1.9x melhor** |
+| Modelo de match | ROC-AUC 0.763 (estável em relação ao teste) |
+| Modelo de risco | ROC-AUC 0.601 (o teste tem só 99 crianças, por isso varia mais) |
+| **Sistema completo** | **52.5%** das sugestões aceitas contra **27.5%** escolhendo ao acaso: **1.9x melhor** |
 
 > **Importante:** os dados novos são criados com a **mesma regra escondida** que gerou os dados de treino. A validação mostra que os modelos **descobriram essa regra** (e não decoraram os exemplos), mas não prova o desempenho com padrinhos e crianças reais. Para isso, os modelos precisam ser retreinados e validados com o histórico real das campanhas.
 
@@ -159,9 +159,9 @@ O modelo de risco é o ponto mais fraco: sem a espera (que agora é uma regra do
 
 | Tarefa | Melhor modelo | Métrica |
 |---|---|---|
-| Regressão (nota de compatibilidade) | XGBoost | R² ≈ 0.84 |
+| Regressão (nota de compatibilidade) | XGBoost | R² ≈ 0.84 (0.835) |
 | Classificação (padrinho aceitou?) | Regressão Logística | ROC-AUC ≈ 0.83 |
-| Padrinho ideal | — | acerta o melhor no top 1 em ~63% e no top 3 em ~94% dos pedidos |
+| Padrinho ideal | — | acerta o melhor no top 1 em ~63% e no top 3 em ~93% dos pedidos |
 
 A Regressão Logística foi escolhida para o match porque teve desempenho igual ao do Random Forest, é mais leve e **mostra o peso de cada característica**, o que permite explicar as recomendações.
 

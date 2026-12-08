@@ -27,7 +27,7 @@ import pandas as pd
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix,
                              precision_score, recall_score, roc_auc_score, roc_curve)
 
-from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, GRAFICOS, HOBBIES, INTERESSES, NOMES, PRESENTES
+from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, GRAFICOS, HOBBIES, IDADE_MAX, IDADE_MIN, INTERESSES, NOMES, PRESENTES
 from features_match import FEATURES_MATCH, calcular_features_match
 from preparar import preparar
 from recomendar import modelo_match, modelo_risco, recomendar
@@ -50,7 +50,7 @@ def criar_crianca(i):
     return {
         "crianca_id": 5000 + i,
         "primeiro_nome": str(rng.choice(NOMES)),
-        "idade": int(rng.integers(3, 15)),
+        "idade": int(rng.integers(IDADE_MIN, IDADE_MAX + 1)),
         "genero": str(rng.choice(["M", "F"])),
         "bairro_instituicao": str(rng.choice(BAIRROS)),
         "escreveu_carta": "Sim",
@@ -65,7 +65,7 @@ def criar_crianca(i):
 
 def criar_padrinho(i):
     qtd_filhos = int(rng.choice([0, 1, 2, 3], p=[0.4, 0.3, 0.2, 0.1]))
-    filhos = "; ".join(f"{rng.integers(1, 16)}-{rng.choice(['M', 'F'])}-{rng.choice(INTERESSES)}"
+    filhos = "; ".join(f"{rng.integers(1, 18)}-{rng.choice(['M', 'F'])}-{rng.choice(INTERESSES)}"
                        for _ in range(qtd_filhos))
     return {
         "padrinho_id": 9000 + i,

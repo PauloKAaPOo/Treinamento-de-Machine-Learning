@@ -40,7 +40,7 @@ INTERESSES = ["brinquedo", "esporte", "leitura", "arte", "eletronico", "ar_livre
 BAIRROS = ["Centro", "Renascença", "Cohama", "Turu", "Angelim", "Cohab", "Calhau", "São Francisco"]
 PROFISSOES = ["professor", "engenheiro", "médico", "comerciante", "advogado", "estudante",
               "enfermeiro", "programador", "autônomo", "aposentado"]
-FAIXAS_PREFERIDAS = ["3-6", "7-10", "11-14", "qualquer"]
+FAIXAS_PREFERIDAS = ["3-6", "7-10", "11-14", "15-17", "qualquer"]
 PRESENTES = {  # categoria -> (presente, preço médio em R$)
     "brinquedo": [("Carrinho de controle", 120), ("Boneca", 80), ("Lego", 150), ("Quebra-cabeça", 45)],
     "esporte": [("Bola de futebol", 70), ("Patins", 180), ("Bicicleta", 450), ("Chuteira", 130)],
@@ -64,7 +64,7 @@ def criar_pedidos(quantidade, rng):
         linhas.append({
             "pedido_id": i,
             "crianca_id": 1000 + i,
-            "idade_crianca": int(rng.integers(3, 15)),
+            "idade_crianca": int(rng.integers(3, 18)),          # 3 a 17 anos
             "genero_crianca": str(rng.choice(["M", "F"])),
             "bairro_instituicao": str(rng.choice(BAIRROS)),
             "interesses_crianca": "|".join(interesses),
@@ -91,9 +91,9 @@ def criar_padrinhos(quantidade, rng):
             "bairro_padrinho": str(rng.choice(BAIRROS)),
             "interesses_padrinho": "|".join(rng.choice(INTERESSES, size=int(rng.integers(1, 4)), replace=False)),
             "qtd_filhos": qtd_filhos,
-            "idades_filhos": "|".join(str(rng.integers(1, 16)) for _ in range(qtd_filhos)) or "nenhum",
+            "idades_filhos": "|".join(str(rng.integers(1, 18)) for _ in range(qtd_filhos)) or "nenhum",
             "interesses_filhos": "|".join(str(rng.choice(INTERESSES)) for _ in range(qtd_filhos)) or "nenhum",
-            "faixa_etaria_preferida": str(rng.choice(FAIXAS_PREFERIDAS, p=[0.2, 0.25, 0.15, 0.4])),
+            "faixa_etaria_preferida": str(rng.choice(FAIXAS_PREFERIDAS, p=[0.2, 0.2, 0.15, 0.1, 0.35])),
             "orcamento": float(rng.choice([50, 100, 150, 200, 300, 500])),
             "apadrinhamentos_anteriores": int(rng.poisson(1.5)),
         })

@@ -15,7 +15,8 @@ Rode com:  python consultar_padrinho.py
 import numpy as np
 import pandas as pd
 
-from constantes import BAIRROS, DADOS, ESPERA_MAXIMA, HOBBIES, INTERESSES, NOMES, PRESENTES, REGRAS_ESPERA
+from constantes import (BAIRROS, DADOS, ESPERA_MAXIMA, HOBBIES, IDADE_MAX, IDADE_MIN, INTERESSES, NOMES,
+                        PRESENTES, REGRAS_ESPERA)
 from features_match import HOBBY_PARA_INTERESSE, hobbies_para_interesses, ler_filhos, normalizar
 from recomendar import mostrar, recomendar
 
@@ -41,7 +42,7 @@ def criar_cartinhas(quantidade=QUANTIDADE, semente=SEMENTE):
         linhas.append({
             "crianca_id": 7000 + i,
             "primeiro_nome": str(rng.choice(NOMES)),
-            "idade": int(rng.integers(3, 15)),
+            "idade": int(rng.integers(IDADE_MIN, IDADE_MAX + 1)),
             "genero": str(rng.choice(["M", "F"])),
             "bairro_instituicao": str(rng.choice(BAIRROS)),
             "escreveu_carta": "Sim",
@@ -57,7 +58,7 @@ def criar_cartinhas(quantidade=QUANTIDADE, semente=SEMENTE):
     # Conferência: se alguma regra falhar, o programa para e diz qual
     assert cartinhas.isna().sum().sum() == 0, "há campos vazios"
     assert not cartinhas.duplicated().any(), "há cartinhas duplicadas"
-    assert cartinhas["idade"].between(3, 14).all(), "há idade fora de 3 a 14 anos"
+    assert cartinhas["idade"].between(IDADE_MIN, IDADE_MAX).all(), f"há idade fora de {IDADE_MIN} a {IDADE_MAX} anos"
     assert cartinhas["valor_estimado"].between(1, 1000).all(), "há valor fora de R$ 1 a R$ 1.000"
     assert cartinhas["bairro_instituicao"].isin(BAIRROS).all(), "há bairro desconhecido"
     return cartinhas
