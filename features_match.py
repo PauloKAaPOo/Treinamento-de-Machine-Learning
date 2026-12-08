@@ -27,6 +27,11 @@ HOBBY_PARA_INTERESSE = {
     "futebol": "esporte", "corrida": "esporte", "leitura": "leitura", "musica": "musica",
     "games": "eletronico", "artesanato": "arte", "viajar": "ar_livre",
     "cinema": None, "cozinhar": None,          # sem categoria equivalente: não contam
+    # as 7 categorias que o padrinho marca no site apontam para elas mesmas
+    # ("eletrônico", "música" e "Esporte" também funcionam: o normalizar() tira acento e maiúscula)
+    "brinquedo": "brinquedo", "esporte": "esporte", "arte": "arte",
+    "eletronico": "eletronico", "ar_livre": "ar_livre", "ar livre": "ar_livre",
+    # ("leitura" e "musica" já estão nos hobbies oficiais, acima)
     # sinônimos comuns
     "volei": "esporte", "basquete": "esporte", "natacao": "esporte", "academia": "esporte",
     "ciclismo": "esporte", "bicicleta": "esporte", "skate": "esporte", "luta": "esporte",
